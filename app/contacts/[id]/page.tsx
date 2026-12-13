@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@supabase/supabase-js';
 
+
+export const dynamic = "force-dynamic";
 type PageProps = {
   params: Promise<{ id: string }>;
 };
