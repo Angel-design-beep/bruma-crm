@@ -32,55 +32,9 @@ export default function BrumaCrmPage() {
 
   if (error) {
     
-  const exportSegmentCsv = (seg: any) => {
-    const list =
-      typeof data !== "undefined" && Array.isArray(data?.contacts)
-        ? data.contacts
-        : [];
-    const consented = list.filter((c: any) => Boolean(c.consent_marketing));
-    const rows = consented.map((c: any) => {
-      const name =
-        [c.first_name, c.last_name].filter(Boolean).join(" ") ||
-        `Contacto #${c.contact_id}`;
-      return [
-        c.contact_id,
-        JSON.stringify(name),
-        JSON.stringify(c.email_norm || ""),
-        JSON.stringify(c.preferred_roast || ""),
-      ].join(",");
-    });
-    const csv = ["contact_id,nombre,email_norm,preferred_roast", ...rows].join(
-      "\n"
-    );
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `segmento_${seg?.segment_id || "export"}_consentidos.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
+  
 
-  function exportSegmentCsv(seg: any) {
-    const consentedContacts = (data?.contacts || []).filter((c: any) => Boolean(c.consent_marketing));
-    const rows = consentedContacts.map((c: any) => {
-      const fullName = [c.first_name, c.last_name].filter(Boolean).join(" ") || ("Contacto #" + c.contact_id);
-      return [
-        c.contact_id,
-        JSON.stringify(fullName),
-        JSON.stringify(c.email_norm || ""),
-        JSON.stringify(c.preferred_roast || "")
-      ].join(",");
-    });
-    const csvContent = ["contact_id,nombre,email_norm,preferred_roast", ...rows].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "segmento_" + (seg.segment_id || "export") + "_consentidos.csv";
-    a.click();
-    URL.revokeObjectURL(url);
-  }
+  
 return (
       <main className="min-h-screen bg-stone-50 p-8 text-stone-900">
         <div className="mx-auto max-w-4xl rounded-xl border border-red-200 bg-red-50 p-6">
@@ -162,6 +116,28 @@ return (
                   <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">{seg.contactCount}</span>
                 </div>
                 <p className="mt-2 text-xs text-stone-600">{seg.description}</p>
+function exportSegmentCsv(seg: any) {
+  const list = typeof data !== "undefined" && Array.isArray(data?.contacts) ? data.contacts : [];
+  const consentedContacts = list.filter((c: any) => Boolean(c.consent_marketing));
+  const rows = consentedContacts.map((c: any) => {
+    const fullName = [c.first_name, c.last_name].filter(Boolean).join(" ") || ("Contacto #" + c.contact_id);
+    return [
+      c.contact_id,
+      JSON.stringify(fullName),
+      JSON.stringify(c.email_norm || ""),
+      JSON.stringify(c.preferred_roast || "")
+    ].join(",");
+  });
+  const csv = ["contact_id,nombre,email_norm,preferred_roast", ...rows].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "segmento_" + (seg?.segment_id || "export") + "_consentidos.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
                   <button type="button" onClick={() => exportSegmentCsv(seg)} className="mt-3 inline-flex items-center rounded-lg border border-stone-300 bg-stone-50 px-2.5 py-1 text-xs font-medium text-stone-800 hover:bg-stone-100">
                     Exportar CSV (solo consentidos)
                   </button>
