@@ -32,27 +32,6 @@ export default function BrumaCrmPage() {
 
   if (error) {
     
-  function exportSegmentCsv(seg: any) {
-    const consentedContacts = (data?.contacts || []).filter((c: any) => Boolean(c.consent_marketing));
-    const rows = consentedContacts.map((c: any) => {
-      const fullName = [c.first_name, c.last_name].filter(Boolean).join(" ") || ("Contacto #" + c.contact_id);
-      return [
-        c.contact_id,
-        JSON.stringify(fullName),
-        JSON.stringify(c.email_norm || ""),
-        JSON.stringify(c.preferred_roast || "")
-      ].join(",");
-    });
-    const csvContent = ["contact_id,nombre,email_norm,preferred_roast", ...rows].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "segmento_" + (seg.segment_id || "export") + "_consentidos.csv";
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
   const exportSegmentCsv = (seg: any) => {
     const list =
       typeof data !== "undefined" && Array.isArray(data?.contacts)
@@ -82,7 +61,27 @@ export default function BrumaCrmPage() {
     URL.revokeObjectURL(url);
   };
 
-  return (
+  function exportSegmentCsv(seg: any) {
+    const consentedContacts = (data?.contacts || []).filter((c: any) => Boolean(c.consent_marketing));
+    const rows = consentedContacts.map((c: any) => {
+      const fullName = [c.first_name, c.last_name].filter(Boolean).join(" ") || ("Contacto #" + c.contact_id);
+      return [
+        c.contact_id,
+        JSON.stringify(fullName),
+        JSON.stringify(c.email_norm || ""),
+        JSON.stringify(c.preferred_roast || "")
+      ].join(",");
+    });
+    const csvContent = ["contact_id,nombre,email_norm,preferred_roast", ...rows].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "segmento_" + (seg.segment_id || "export") + "_consentidos.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+return (
       <main className="min-h-screen bg-stone-50 p-8 text-stone-900">
         <div className="mx-auto max-w-4xl rounded-xl border border-red-200 bg-red-50 p-6">
           <h1 className="text-lg font-semibold text-red-800">Error de conexión</h1>
@@ -100,6 +99,7 @@ export default function BrumaCrmPage() {
     const txt = [c.first_name || "", c.last_name || "", c.email_norm || "", c.phone_norm || ""].join(" ").toLowerCase();
     return txt.includes(search.toLowerCase()) && (channelFilter === "all" || (c.channels || []).includes(channelFilter));
   });
+
 
   return (
     <main className="min-h-screen bg-stone-50 text-stone-900">
